@@ -6,15 +6,7 @@
 
 ## 安装与分发
 
-双击 [MooMint 1.3.0 安装包](https://github.com/Snape001/MooMint/raw/refs/heads/main/dist/MooMint-1.3.0-Setup.exe)
-
-## 面板与托盘
-
-首次打开时，面板在鼠标所在屏幕的右下角展开。鼠标移开后会收成一枚小牛图标，将鼠标移到小牛上即可再次展开。右上角的斜箭头可立即收起。
-
-右键点击系统托盘的小牛，选择 **展示面板** 查看薪资，选择 **设置** 调整规则，选择 **退出** 关闭应用。Windows 可能会把小牛放在任务栏的隐藏图标区。
-
-![小牛托盘右键菜单，包含展示面板、设置和退出](assets/tray-preview.png)
+[MooMint 1.3.0 安装包](https://github.com/Snape001/MooMint/raw/refs/heads/main/dist/MooMint-1.3.0-Setup.exe)
 
 ## 计薪与启动设置
 
