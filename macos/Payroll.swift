@@ -43,7 +43,7 @@ enum PayrollStatus: String {
 
 struct PayrollResult {
     var today: Decimal = 0
-    var month: Decimal = 0
+    var total: Decimal = 0
     var progress: Double = 0
     var status: PayrollStatus = .beforeStart
     var countedDays = 0
@@ -56,18 +56,19 @@ enum Payroll {
         let today = calendar.startOfDay(for: now)
         let start = calendar.startOfDay(for: settings.startDate)
         guard today >= start else { return PayrollResult() }
-        let monthStart = calendar.dateInterval(of: .month, for: today)!.start
         func scheduled(_ date: Date) -> Bool {
             let mondayIndex = (calendar.component(.weekday, from: date) + 5) % 7
             return date >= start && settings.workdayMask & (1 << mondayIndex) != 0
         }
-        var day = max(start, monthStart)
-        var completed = 0
+        let elapsedDays = calendar.dateComponents([.day], from: start, to: today).day!
+        let paidDaysPerWeek = (0..<7).filter { settings.workdayMask & (1 << $0) != 0 }.count
+        var completed = (elapsedDays / 7) * paidDaysPerWeek
+        var day = calendar.date(byAdding: .day, value: (elapsedDays / 7) * 7, to: start)!
         while day < today {
             if scheduled(day) { completed += 1 }
             day = calendar.date(byAdding: .day, value: 1, to: day)!
         }
-        var result = PayrollResult(month: settings.dailyRate * Decimal(completed),
+        var result = PayrollResult(total: settings.dailyRate * Decimal(completed),
                                    status: .dayOff, countedDays: completed)
         guard scheduled(today) else { return result }
         let time = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: now)
@@ -79,7 +80,7 @@ enum Payroll {
         guard second >= begin else { return result }
         if second >= end {
             result.today = settings.dailyRate
-            result.month += result.today
+            result.total += result.today
             result.progress = 1
             result.status = .finished
             result.countedDays += 1
@@ -100,7 +101,7 @@ enum Payroll {
         }
         result.progress = min(1, max(0, elapsed / duration))
         result.today = settings.dailyRate * Decimal(elapsed) / Decimal(duration)
-        result.month += result.today
+        result.total += result.today
         if result.status == .working || elapsed > 0 { result.countedDays += 1 }
         return result
     }

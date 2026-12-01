@@ -107,7 +107,7 @@
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
                             <Path Stroke="#CFDFB2" StrokeThickness="1.35" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center"
                                   Data="M1,4 L1,13 Q1,14 2,14 L13,14 Q14,14 14,13 L14,4 Q14,3 13,3 L2,3 Q1,3 1,4 Z M1,6 L14,6 M4,1 L4,4 M11,1 L11,4"/>
-                            <TextBlock Margin="7,0,0,0" FontSize="13" Foreground="#F2F6E9" FontWeight="Bold" Text="本月总薪资"/>
+                            <TextBlock Margin="7,0,0,0" FontSize="13" Foreground="#F2F6E9" FontWeight="Bold" Text="实习累计薪资"/>
                         </StackPanel>
                         <TextBlock x:Name="WorkdaysLabel" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,0,0" FontSize="11" Foreground="#C0D0BE"/>
                         <Viewbox Margin="0,22,0,0" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center">

@@ -169,7 +169,7 @@ namespace MooMint
         private string Tooltip()
         {
             var pay = Payroll.Calculate(settings, DateTime.Now);
-            return String.Format(Chinese, "MooMint\n今日 ¥{0:N2}  ·  本月 ¥{1:N2}", pay.TodayEarned, pay.MonthEarned);
+            return String.Format(Chinese, "MooMint\n今日 ¥{0:N2}  ·  累计 ¥{1:N2}", pay.TodayEarned, pay.MonthEarned);
         }
 
         private FlipAmount AttachAmount(string name)

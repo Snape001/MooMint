@@ -12,7 +12,7 @@ namespace MooMint
             try
             {
                 CalculatesDailyPayAndStatus();
-                CountsOnlyEligibleDaysInTheCurrentMonth();
+                CountsEligibleDaysSinceInternshipStart();
                 UsesIndividualWorkdays();
                 HandlesMinuteOffsetsAndMidnight();
                 ExcludesLunchFromPayAndProgress();
@@ -51,7 +51,7 @@ namespace MooMint
             CheckPay(settings, date.AddDays(1), 0m, 200m, 0m, PayrollStatus.BeforeWork);
         }
 
-        private static void CountsOnlyEligibleDaysInTheCurrentMonth()
+        private static void CountsEligibleDaysSinceInternshipStart()
         {
             var settings = Settings.CreateDefault(new DateTime(2026, 11, 25));
 
@@ -59,16 +59,23 @@ namespace MooMint
             CheckPay(settings, new DateTime(2026, 11, 28, 13, 30, 0), 0m, 600m, 0m, PayrollStatus.DayOff);
             CheckPay(settings, new DateTime(2026, 11, 29, 13, 30, 0), 0m, 600m, 0m, PayrollStatus.DayOff);
             CheckPay(settings, new DateTime(2026, 11, 30, 13, 30, 0), 100m, 700m, 0.5m, PayrollStatus.Working);
-            CheckPay(settings, new DateTime(2026, 12, 1, 8, 0, 0), 0m, 0m, 0m, PayrollStatus.BeforeWork);
-            CheckPay(settings, new DateTime(2026, 12, 1, 18, 0, 0), 200m, 200m, 1m, PayrollStatus.Finished);
+            CheckPay(settings, new DateTime(2026, 12, 1, 8, 0, 0), 0m, 800m, 0m, PayrollStatus.BeforeWork);
+            CheckPay(settings, new DateTime(2026, 12, 1, 18, 0, 0), 200m, 1000m, 1m, PayrollStatus.Finished);
 
             settings.WorkdayMask = 127;
             CheckPay(settings, new DateTime(2026, 11, 29, 13, 30, 0), 100m, 900m, 0.5m, PayrollStatus.Working);
-            CheckPay(settings, new DateTime(2026, 12, 1, 8, 0, 0), 0m, 0m, 0m, PayrollStatus.BeforeWork);
+            CheckPay(settings, new DateTime(2026, 12, 1, 8, 0, 0), 0m, 1200m, 0m, PayrollStatus.BeforeWork);
 
             settings.StartDate = new DateTime(2024, 2, 1);
             CheckPay(settings, new DateTime(2024, 2, 29, 18, 0, 0), 200m, 5800m, 1m, PayrollStatus.Finished);
-            CheckPay(settings, new DateTime(2024, 3, 1, 8, 0, 0), 0m, 0m, 0m, PayrollStatus.BeforeWork);
+            CheckPay(settings, new DateTime(2024, 3, 1, 8, 0, 0), 0m, 5800m, 0m, PayrollStatus.BeforeWork);
+
+            settings.StartDate = new DateTime(2025, 12, 31);
+            CheckPay(settings, new DateTime(2026, 1, 1, 13, 30, 0), 100m, 300m, 0.5m, PayrollStatus.Working, 2);
+            settings.StartDate = new DateTime(2000, 1, 1);
+            var yearsLater = new DateTime(2026, 12, 1, 8, 0, 0);
+            var countedDays = (yearsLater.Date - settings.StartDate).Days;
+            CheckPay(settings, yearsLater, 0m, countedDays * 200m, 0m, PayrollStatus.BeforeWork, countedDays);
         }
 
         private static void UsesIndividualWorkdays()
@@ -93,8 +100,8 @@ namespace MooMint
             CheckPay(settings, new DateTime(2026, 11, 27, 13, 30, 0), 0m, 200m, 0m, PayrollStatus.DayOff);
             CheckPay(settings, new DateTime(2026, 11, 29, 13, 30, 0), 100m, 300m, 0.5m, PayrollStatus.Working);
             CheckPay(settings, new DateTime(2026, 11, 30, 13, 30, 0), 100m, 500m, 0.5m, PayrollStatus.Working);
-            CheckPay(settings, new DateTime(2026, 12, 1, 13, 30, 0), 0m, 0m, 0m, PayrollStatus.DayOff);
-            CheckPay(settings, new DateTime(2026, 12, 2, 13, 30, 0), 100m, 100m, 0.5m, PayrollStatus.Working);
+            CheckPay(settings, new DateTime(2026, 12, 1, 13, 30, 0), 0m, 600m, 0m, PayrollStatus.DayOff);
+            CheckPay(settings, new DateTime(2026, 12, 2, 13, 30, 0), 100m, 700m, 0.5m, PayrollStatus.Working);
 
             settings.WorkdayMask = 0;
             CheckPay(settings, new DateTime(2026, 11, 30, 13, 30, 0), 0m, 0m, 0m, PayrollStatus.DayOff);
@@ -136,8 +143,8 @@ namespace MooMint
             CheckPay(settings, date.AddHours(14), 120m, 600m, 0.5m, PayrollStatus.Working);
             CheckPay(settings, date.AddHours(18), 240m, 720m, 1m, PayrollStatus.Finished, 3);
             CheckPay(settings, date.AddHours(23), 240m, 720m, 1m, PayrollStatus.Finished);
-            CheckPay(settings, date.AddDays(1).AddHours(12), 90m, 90m, 0.375m, PayrollStatus.LunchBreak, 1);
-            CheckPay(settings, date.AddDays(2).AddHours(12), 0m, 240m, 0m, PayrollStatus.DayOff, 1);
+            CheckPay(settings, date.AddDays(1).AddHours(12), 90m, 810m, 0.375m, PayrollStatus.LunchBreak, 4);
+            CheckPay(settings, date.AddDays(2).AddHours(12), 0m, 960m, 0m, PayrollStatus.DayOff, 4);
         }
 
         private static void AllowsLunchAtEitherEndOfTheShift()
@@ -177,7 +184,7 @@ namespace MooMint
             Equal(false, string.IsNullOrEmpty(error), "Invalid settings error message");
 
             settings.DailyRate = decimal.MaxValue;
-            Equal(false, settings.TryValidate(out error), "Reject pay that could overflow the month");
+            Equal(false, settings.TryValidate(out error), "Reject pay that could overflow cumulative earnings");
 
             settings.DailyRate = 0m;
             settings.WorkEnd = settings.WorkStart;

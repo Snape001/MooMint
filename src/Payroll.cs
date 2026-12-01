@@ -11,8 +11,8 @@ namespace MooMint
         internal const int WeekdayMask = 31;
         internal const int EveryDayMask = 127;
 
-        // Leave room for a full month of daily pay in a decimal result.
-        private static readonly decimal MaximumDailyRate = decimal.MaxValue / 32m;
+        // Reserve room for cumulative pay across the complete DateTime range.
+        private static readonly decimal MaximumDailyRate = decimal.MaxValue / 3652059m;
 
         public decimal DailyRate { get; set; }
         public DateTime StartDate { get; set; }
@@ -116,6 +116,7 @@ namespace MooMint
         }
 
         public decimal TodayEarned { get; private set; }
+        // Kept for existing callers; now represents pay since StartDate.
         public decimal MonthEarned { get; private set; }
         public decimal TodayProgress { get; private set; }
         public PayrollStatus Status { get; private set; }
@@ -144,15 +145,16 @@ namespace MooMint
                 return new PayrollResult(0m, 0m, 0m, PayrollStatus.BeforeStartDate, 0);
             }
 
-            var monthStart = today.AddDays(1 - today.Day);
-            var firstEarningDate = startDate > monthStart ? startDate : monthStart;
-            var completedDays = 0;
-            for (var date = firstEarningDate; date < today; date = date.AddDays(1))
+            var elapsedDays = (today - startDate).Days;
+            var paidDaysPerWeek = 0;
+            for (var dayIndex = 0; dayIndex < 7; dayIndex++)
             {
-                if (IsScheduledDay(settings, date))
-                {
-                    completedDays++;
-                }
+                if ((settings.WorkdayMask & (1 << dayIndex)) != 0) paidDaysPerWeek++;
+            }
+            var completedDays = (elapsedDays / 7) * paidDaysPerWeek;
+            for (var date = startDate.AddDays((elapsedDays / 7) * 7); date < today; date = date.AddDays(1))
+            {
+                if (IsScheduledDay(settings, date)) completedDays++;
             }
 
             var completedPay = settings.DailyRate * completedDays;

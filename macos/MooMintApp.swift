@@ -118,10 +118,10 @@ struct DashboardView: View {
             }.frame(height: 90)
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("本月累计").font(.system(size: 10, weight: .medium)).foregroundStyle(secondary)
+                    Text("实习累计").font(.system(size: 10, weight: .medium)).foregroundStyle(secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("¥").font(.system(size: 13, weight: .light)).foregroundStyle(secondary)
-                        Text(money(model.result.month))
+                        Text(money(model.result.total))
                             .font(.system(size: 23, weight: .regular)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.5).contentTransition(.numericText())
                     }
@@ -425,7 +425,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func refresh() {
         model.refresh()
-        statusItem?.button?.toolTip = "MooMint · 今日 ¥\(money(model.result.today)) · 本月 ¥\(money(model.result.month))"
+        statusItem?.button?.toolTip = "MooMint · 今日 ¥\(money(model.result.today)) · 累计 ¥\(money(model.result.total))"
     }
 
     func restorePosition() {
@@ -593,7 +593,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             NSApp.terminate(nil); return
         }
         let preview = PayrollModel(store: SettingsStore(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)))
-        preview.result = PayrollResult(today: 75, month: 3075, progress: 0.375, status: .lunch, countedDays: 16)
+        preview.result = PayrollResult(today: 75, total: 3075, progress: 0.375, status: .lunch, countedDays: 16)
         do {
             let window = NSWindow(contentRect: NSRect(origin: .zero, size: CardLayout.size),
                                   styleMask: [.borderless], backing: .buffered, defer: false)
